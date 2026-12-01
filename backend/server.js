@@ -24,6 +24,7 @@ import './models/AlumnaActividad.js'
 import './models/Cuota.js'
 import './models/Egreso.js'
 import './models/Gasto.js'
+import './models/GrupoProfesHistorial.js'
 import Usuario from './models/Usuario.js'
 
 // Rutas

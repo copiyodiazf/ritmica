@@ -5,6 +5,7 @@ import Actividad from '../models/Actividad.js'
 import AlumnaActividad from '../models/AlumnaActividad.js'
 import Profesora from '../models/Profesora.js'
 import { vecesEnElMes } from './pagoProfesoras.js'
+import { conProfesDelMes } from './profesDelMes.js'
 
 // La liquidación de un mes, en un solo lugar: la leen Sueldos, el gasto
 // automático de Gastos y el cuadro financiero del Dashboard. Si cada uno hiciera
@@ -44,7 +45,7 @@ function ultimoDiaDelMes(anio, mes) {
 }
 
 export async function liquidarMes(mes, anio) {
-  const [profesoras, actividades, cuotas] = await Promise.all([
+  const [profesoras, gruposDeHoy, cuotas] = await Promise.all([
     Profesora.findAll({ attributes: ['id', 'nombre', 'apellido', 'activo', 'forma_pago', 'monto_fijo', 'frecuencia_pago'], order: [['apellido', 'ASC'], ['nombre', 'ASC']] }),
     // Todos los grupos, también los dados de baja: una cuota de un grupo que
     // se cerró después igual se le debe a su profesora.
@@ -55,6 +56,9 @@ export async function liquidarMes(mes, anio) {
       order: [[{ model: Alumna, as: 'alumna' }, 'apellido', 'ASC'], [{ model: Alumna, as: 'alumna' }, 'nombre', 'ASC']],
     }),
   ])
+  // Cada grupo con las profesoras que tenía ESE mes: si después pasó a otra (al
+  // eliminar a una profesora), lo ya cobrado sigue siendo de la de antes.
+  const actividades = await conProfesDelMes(gruposDeHoy, mes, anio)
   const actPorId = new Map(actividades.map(a => [a.id, a]))
   const profePorId = new Map(profesoras.map(p => [p.id, p]))
 
